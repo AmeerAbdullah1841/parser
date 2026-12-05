@@ -11,7 +11,7 @@ Audience: university students. Code must be clean, readable and easy to explain 
 - Database: MongoDB Atlas (Mongoose)
 - AI: Groq API (the ONLY AI provider; no other AI APIs)
 - Hosting: Vercel (single project, frontend + api), deployed from GitHub
-- Text extraction: `pdf-parse` (PDF), `mammoth` (DOCX) — local libraries, no API
+- Text extraction: `unpdf` (PDF; serverless pdf.js build, loaded lazily) and `mammoth` (DOCX), both local libraries with no API. Not `pdf-parse`: its pdfjs-dist needs native `@napi-rs/canvas`, which Vercel's file tracing misses, so the whole function crashed on startup.
 - Validation: `zod`
 - Auth: `bcryptjs` (pure-JS bcrypt, no native build on Vercel) + JWT in httpOnly, SameSite=Lax cookie (7 days). Change-password only; email reset is homework.
 - Local dev without `MONGODB_URI` falls back to `mongodb-memory-server` (see `server/dev.js`); data is lost on restart.
