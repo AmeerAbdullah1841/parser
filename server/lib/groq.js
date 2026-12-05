@@ -11,9 +11,15 @@ function groq() {
   return client;
 }
 
+// Automated tests use a fake AI (free, fast, same answer every time). Never in production.
+const useMock = process.env.GROQ_MOCK === '1' && process.env.NODE_ENV !== 'production';
+
 // Ask the model for a JSON object. Returns the parsed object.
+// `task` ('parse' | 'review' | 'tailor') only matters to the fake AI used in tests.
 // The API key stays on the server: the browser only ever talks to our API.
-export async function askForJSON({ system, user, temperature = 0.2 }) {
+export async function askForJSON({ task, system, user, temperature = 0.2 }) {
+  if (useMock) return (await import('./groqMock.js')).mockAnswer(task);
+
   const ai = groq(); // throws a clear error if not configured
   let completion;
   try {

@@ -26,6 +26,7 @@ Return exactly this JSON shape:
 // Text from a CV → a validated profile object (not saved; the user reviews it first).
 export async function parseCv(cvText) {
   const raw = await askForJSON({
+    task: 'parse',
     system: SYSTEM_PROMPT,
     user: `CV text:\n"""\n${cvText.slice(0, MAX_CV_CHARS)}\n"""`,
   });

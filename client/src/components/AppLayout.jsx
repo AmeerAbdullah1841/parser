@@ -16,8 +16,8 @@ export default function AppLayout() {
   }, []);
 
   async function handleLogout() {
+    navigate('/'); // leave the private pages first, or ProtectedRoute would redirect to /login
     await logout();
-    navigate('/');
   }
 
   return (

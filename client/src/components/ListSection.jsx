@@ -25,12 +25,12 @@ export default function ListSection({ title, items, fields, emptyItem, onChange 
       {items.map((item, index) => (
         <div className="list-item" key={index}>
           <div className="fields">
-            {fields.map((field) => (
+            {fields.map(({ key, ...field }) => (
               <Field
-                key={field.key}
+                key={key}
                 {...field}
-                value={item[field.key]}
-                onChange={(value) => updateItem(index, field.key, value)}
+                value={item[key]}
+                onChange={(value) => updateItem(index, key, value)}
               />
             ))}
           </div>

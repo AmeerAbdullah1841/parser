@@ -1,0 +1,49 @@
+# Runs on every push and pull request. Vercel builds a preview of every push on its own;
+# this workflow is the quality gate: only merge to main (which deploys to production) when it's green.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests (ATS score, hallucination guard, tailoring)
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # The in-memory MongoDB used by the browser tests downloads a binary; cache it.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests (fake AI, throwaway database; no secrets needed)
+        run: npm run test:e2e
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

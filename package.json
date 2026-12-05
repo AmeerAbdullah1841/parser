@@ -13,7 +13,8 @@
     "dev:api": "node --watch --env-file-if-exists=.env server/dev.js",
     "dev:web": "npm run dev --workspace client",
     "build": "npm run build --workspace client",
-    "test": "node --test 'server/**/*.test.js'"
+    "test": "node --test 'server/**/*.test.js'",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -28,6 +29,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "concurrently": "^10.1.0",
     "mongodb-memory-server": "^11.4.0"
   }

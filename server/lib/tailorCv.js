@@ -40,6 +40,7 @@ const aiTailorSchema = z.object({
 // Profile + job description → a tailored CV (same shape as a profile, plus a summary).
 export async function tailorCv(profile, jobDescription) {
   const raw = await askForJSON({
+    task: 'tailor',
     system: SYSTEM_PROMPT,
     user: `JOB DESCRIPTION:\n"""\n${jobDescription}\n"""\n\nCANDIDATE CV:\n"""\n${profileForPrompt(profile)}\n"""`,
     temperature: 0,

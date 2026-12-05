@@ -74,6 +74,7 @@ export function profileForPrompt(profile) {
 // Ask the AI for its judgement, then check its suggestions before showing them.
 async function aiReview(profile, jobDescription) {
   const raw = await askForJSON({
+    task: 'review',
     system: SYSTEM_PROMPT,
     user: `JOB DESCRIPTION:\n"""\n${jobDescription}\n"""\n\nCANDIDATE CV:\n"""\n${profileForPrompt(profile)}\n"""`,
     temperature: 0, // as repeatable as possible: the same CV should get the same rating

@@ -10,3 +10,7 @@ dist/
 
 # Internal webinar material — keep out of the public repo
 /*.pdf
+
+# Playwright output
+test-results/
+playwright-report/
