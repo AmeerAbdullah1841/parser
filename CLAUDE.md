@@ -13,7 +13,8 @@ Audience: university students. Code must be clean, readable and easy to explain 
 - Hosting: Vercel (single project, frontend + api), deployed from GitHub
 - Text extraction: `pdf-parse` (PDF), `mammoth` (DOCX) — local libraries, no API
 - Validation: `zod`
-- Auth: bcrypt password hashing + JWT in httpOnly cookie
+- Auth: `bcryptjs` (pure-JS bcrypt, no native build on Vercel) + JWT in httpOnly, SameSite=Lax cookie (7 days). Change-password only; email reset is homework.
+- Local dev without `MONGODB_URI` falls back to `mongodb-memory-server` (see `server/dev.js`); data is lost on restart.
 
 ## Environment variables (only these)
 ```

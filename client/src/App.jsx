@@ -1,32 +1,39 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './auth.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import AppLayout from './components/AppLayout.jsx';
+import Landing from './pages/Landing.jsx';
+import AuthPage from './pages/AuthPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
+import AccountPage from './pages/AccountPage.jsx';
 
 export default function App() {
-  const [apiStatus, setApiStatus] = useState('checking');
-
-  // Proves the frontend → API wiring works, locally and on Vercel.
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => (res.ok ? 'online' : 'offline'))
-      .catch(() => 'offline')
-      .then(setApiStatus);
-  }, []);
-
   return (
-    <main className="landing">
-      <span className="eyebrow">AI CV Parser</span>
-      <h1>
-        One CV. <span className="accent">Many opportunities.</span>
-      </h1>
-      <p className="lead">
-        Upload your CV, check its ATS readiness against a real job description,
-        and create tailored versions for every role you apply to.
-      </p>
-      <ul className="steps">
-        <li><strong>Upload</strong> a PDF or DOCX</li>
-        <li><strong>Analyze</strong> it against a job</li>
-        <li><strong>Tailor</strong> a CV for each role</li>
-      </ul>
-      <p className={`status status-${apiStatus}`}>API: {apiStatus}</p>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public pages */}
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/signup" element={<AuthPage mode="signup" />} />
+
+          {/* Private app: logged-in users only */}
+          <Route
+            path="/app"
+            element={
+              <ProtectedRoute>
+                <AppLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="profile" replace />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="account" element={<AccountPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
