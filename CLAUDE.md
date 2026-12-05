@@ -49,6 +49,10 @@ The LLM must NOT invent the final score. Compute it in `server/lib/ats.js`:
 - 30% AI quality rating (Groq returns 0–10) 
 Return `{ score, breakdown, missingKeywords, suggestions }`.
 Teaching line: "AI gives judgement, code gives consistency."
+- Keyword coverage uses the skill dictionary in `server/lib/skills.js` (deterministic regex matching, offsets returned for highlighting). Tests: `npm test`.
+- If the AI is unavailable, the score is scaled from the code-based parts and `aiError` explains why.
+- Hallucination guard (`checkSuggestions` in `server/lib/analyzeCv.js`): rewrites mentioning a technical skill not in the profile are blocked; soft skills are ignored (they're ordinary words). Rewrites must use [placeholders] instead of inventing details; the UI blocks Accept until they're filled.
+- Current model: `openai/gpt-oss-120b` (llama-3.3-70b is no longer offered on Groq). Re-check available models before the webinar.
 
 ## AI safety rules
 - Groq calls happen server-side only.

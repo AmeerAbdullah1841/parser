@@ -12,7 +12,8 @@
     "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "node --watch --env-file-if-exists=.env server/dev.js",
     "dev:web": "npm run dev --workspace client",
-    "build": "npm run build --workspace client"
+    "build": "npm run build --workspace client",
+    "test": "node --test 'server/**/*.test.js'"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

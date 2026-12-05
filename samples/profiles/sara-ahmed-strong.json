@@ -1,0 +1,21 @@
+{
+  "name": "Sara Ahmed",
+  "headline": "Frontend Developer | React & TypeScript",
+  "contact": { "email": "sara.ahmed@example.com", "phone": "+92 300 0000002", "location": "Islamabad", "links": ["linkedin.com/in/sara-ahmed-demo", "sara-ahmed-demo.dev"] },
+  "skills": ["React", "TypeScript", "JavaScript (ES6+)", "Next.js", "Redux Toolkit", "Tailwind CSS", "HTML5", "CSS3", "Jest", "React Testing Library", "REST APIs", "Git", "GitHub Actions", "Figma", "Accessibility (WCAG)", "Responsive Design"],
+  "education": [
+    { "institution": "FAST National University", "degree": "BS Computer Science", "startDate": "Sep 2021", "endDate": "Jun 2025", "details": "CGPA 3.7 / 4.0. Dean's List (4 semesters). Final-year project: accessible e-learning platform." }
+  ],
+  "experience": [
+    { "company": "CloudNest Technologies", "role": "Frontend Developer Intern", "startDate": "Jun 2024", "endDate": "Aug 2024", "bullets": [
+      "Built 12 reusable React and TypeScript components for the customer dashboard, cutting new page build time by 30%",
+      "Improved Lighthouse performance score from 62 to 91 by code-splitting and lazy-loading images",
+      "Wrote 85 unit tests with Jest and React Testing Library, raising coverage from 40% to 78%"
+    ] },
+    { "company": "FAST National University", "role": "Teaching Assistant, Web Programming", "startDate": "Feb 2024", "endDate": "Jun 2024", "bullets": ["Ran weekly React labs for 60 students and reviewed 200+ assignments"] }
+  ],
+  "projects": [
+    { "name": "StudyBuddy", "description": "Accessible e-learning platform used by 300+ students; WCAG AA compliant.", "tech": ["Next.js", "TypeScript", "Tailwind CSS"], "link": "github.com/sara-ahmed-demo/studybuddy" },
+    { "name": "DevBoard", "description": "Kanban board with drag-and-drop and offline support.", "tech": ["React", "Redux Toolkit", "IndexedDB"], "link": "" }
+  ]
+}

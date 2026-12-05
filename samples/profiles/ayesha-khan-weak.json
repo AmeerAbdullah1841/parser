@@ -1,0 +1,13 @@
+{
+  "name": "Ayesha Khan",
+  "headline": "",
+  "contact": { "email": "ayesha.khan@example.com", "phone": "", "location": "Lahore", "links": [] },
+  "skills": ["HTML", "CSS", "JavaScript", "MS Office", "Teamwork"],
+  "education": [
+    { "institution": "University of the Punjab", "degree": "BS Computer Science", "startDate": "2022", "endDate": "2026", "details": "" }
+  ],
+  "experience": [
+    { "company": "University Tech Society", "role": "Volunteer", "startDate": "2024", "endDate": "", "bullets": ["Helped with events", "Worked on the society website"] }
+  ],
+  "projects": [{ "name": "Todo App", "description": "Made a todo app.", "tech": [], "link": "" }]
+}

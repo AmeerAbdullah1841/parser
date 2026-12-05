@@ -7,6 +7,7 @@ import AuthPage from './pages/AuthPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import UploadPage from './pages/UploadPage.jsx';
+import AnalyzePage from './pages/AnalyzePage.jsx';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
             <Route index element={<Navigate to="profile" replace />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="upload" element={<UploadPage />} />
+            <Route path="analyze" element={<AnalyzePage />} />
             <Route path="account" element={<AccountPage />} />
           </Route>
 

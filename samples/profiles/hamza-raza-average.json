@@ -1,0 +1,16 @@
+{
+  "name": "Hamza Raza",
+  "headline": "Junior Web Developer",
+  "contact": { "email": "hamza.raza@example.com", "phone": "+92 300 0000001", "location": "Karachi", "links": ["github.com/hamza-raza-demo"] },
+  "skills": ["JavaScript", "React", "Node.js", "Express", "MongoDB", "HTML", "CSS", "Git", "REST APIs"],
+  "education": [
+    { "institution": "NED University of Engineering & Technology", "degree": "BS Software Engineering", "startDate": "Sep 2021", "endDate": "Jun 2025", "details": "CGPA 3.2 / 4.0. Coursework: Web Engineering, Databases, Data Structures." }
+  ],
+  "experience": [
+    { "company": "Bright Pixel Studio", "role": "Web Development Intern", "startDate": "Jul 2024", "endDate": "Sep 2024", "bullets": ["Built landing pages for client websites using React", "Fixed bugs in an Express API", "Worked with the design team to update UI components"] }
+  ],
+  "projects": [
+    { "name": "Expense Tracker", "description": "A MERN app to track daily expenses with charts.", "tech": ["React", "Node.js", "MongoDB"], "link": "" },
+    { "name": "Weather Dashboard", "description": "Shows weather for any city using a public API.", "tech": ["JavaScript", "HTML", "CSS"], "link": "" }
+  ]
+}
