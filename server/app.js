@@ -5,6 +5,7 @@ import { requireAuth } from './lib/auth.js';
 import healthRoutes from './routes/health.js';
 import authRoutes from './routes/auth.js';
 import profileRoutes from './routes/profile.js';
+import cvRoutes from './routes/cv.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 
 const app = express();
@@ -23,6 +24,7 @@ app.use('/api', async (req, res, next) => {
 // Route groups: one file per feature.
 app.use('/api/auth', authRoutes);
 app.use('/api/profile', requireAuth, profileRoutes);
+app.use('/api/cv', requireAuth, cvRoutes);
 
 // Anything else under /api is a 404; errors get one consistent JSON shape.
 app.use('/api', notFound);

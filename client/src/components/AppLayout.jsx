@@ -26,6 +26,7 @@ export default function AppLayout() {
         <Link to="/" className="brand">CV Parser</Link>
         <nav>
           <NavLink to="/app/profile">Profile</NavLink>
+          <NavLink to="/app/upload">Upload CV</NavLink>
           <NavLink to="/app/account">Account</NavLink>
         </nav>
         <div className="user">

@@ -11,7 +11,8 @@ export function errorHandler(err, req, res, next) {
   // MongoDB unique-index violation (e.g. two signups with the same email at once).
   if (err.code === 11000) return res.status(409).json({ error: 'That record already exists' });
 
-  const status = err.status || 500;
-  if (status >= 500) console.error(err);
-  res.status(status).json({ error: status >= 500 ? 'Something went wrong' : err.message });
+  // Errors we created on purpose (httpError) have a status and a safe, friendly message.
+  // Anything else is unexpected: log it, and don't leak internal details to the client.
+  if (!err.status) console.error(err);
+  res.status(err.status || 500).json({ error: err.status ? err.message : 'Something went wrong' });
 }

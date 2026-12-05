@@ -9,4 +9,4 @@ dist/
 !.env.example
 
 # Internal webinar material — keep out of the public repo
-*.pdf
+/*.pdf

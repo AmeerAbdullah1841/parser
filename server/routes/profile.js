@@ -1,57 +1,9 @@
 import { Router } from 'express';
-import { z } from 'zod';
 import Profile from '../models/Profile.js';
 import { validate } from '../lib/httpError.js';
+import { profileSchema } from '../lib/profileSchema.js';
 
 const router = Router();
-
-// ---- Validation schema (also used to shape every response) ----
-const text = (max = 200) => z.string().trim().max(max).default('');
-
-// A list of short strings: trims each entry and drops empty ones.
-const list = (maxItems, maxLength = 300) =>
-  z
-    .array(z.string().max(maxLength))
-    .max(maxItems)
-    .default([])
-    .transform((items) => items.map((s) => s.trim()).filter(Boolean));
-
-const profileSchema = z.object({
-  name: text(),
-  headline: text(),
-  contact: z
-    .object({ email: text(), phone: text(), location: text(), links: list(10) })
-    .default({ email: '', phone: '', location: '', links: [] }),
-  skills: list(100, 60),
-  education: z
-    .array(
-      z.object({
-        institution: text(),
-        degree: text(),
-        startDate: text(40),
-        endDate: text(40),
-        details: text(2000),
-      })
-    )
-    .max(20)
-    .default([]),
-  experience: z
-    .array(
-      z.object({
-        company: text(),
-        role: text(),
-        startDate: text(40),
-        endDate: text(40),
-        bullets: list(20, 500),
-      })
-    )
-    .max(30)
-    .default([]),
-  projects: z
-    .array(z.object({ name: text(), description: text(2000), tech: list(30, 60), link: text() }))
-    .max(30)
-    .default([]),
-});
 
 // Every query below is scoped to req.userId (set by requireAuth),
 // so users can only ever read or change their own profile.

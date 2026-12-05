@@ -1,0 +1,16 @@
+Frontend Developer Intern (fictional job description for the demo)
+
+About the role
+We are looking for a Frontend Developer Intern to help build our customer dashboard.
+
+Responsibilities
+- Build responsive, accessible user interfaces with React and TypeScript
+- Turn Figma designs into reusable components
+- Integrate REST APIs and manage state
+- Write unit tests and take part in code reviews
+
+Requirements
+- Currently studying or recently graduated in Computer Science or a related field
+- Good knowledge of JavaScript, React, HTML and CSS
+- Familiar with Git and GitHub
+- Bonus: TypeScript, Tailwind CSS, Jest, Next.js
