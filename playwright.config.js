@@ -23,7 +23,7 @@ export default defineConfig({
     {
       command: 'node server/dev.js',
       url: `http://localhost:${API_PORT}/api/health`,
-      env: { PORT: String(API_PORT), JWT_SECRET: 'e2e-test-secret', GROQ_MOCK: '1', MONGODB_URI: '' },
+      env: { PORT: String(API_PORT), JWT_SECRET: 'e2e-test-secret', GROQ_MOCK: '1', MONGODB_URI: '', LOCAL_DB: 'memory' },
       timeout: 120_000, // the first run downloads a MongoDB binary
       reuseExistingServer: false,
     },

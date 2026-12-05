@@ -14,3 +14,6 @@ dist/
 # Playwright output
 test-results/
 playwright-report/
+
+# Local MongoDB data (dev without MONGODB_URI)
+.data/
