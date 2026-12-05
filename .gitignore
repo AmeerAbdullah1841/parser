@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vercel/
+.DS_Store
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Internal webinar material — keep out of the public repo
+*.pdf
