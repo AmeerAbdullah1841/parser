@@ -61,6 +61,12 @@ Teaching line: "AI gives judgement, code gives consistency."
 - After tailoring, flag any skill in the output that isn't in the user's profile.
 - Handle Groq 429 (rate limit) with a friendly "busy, retry in a few seconds" message.
 
+## Tailored CVs (v4)
+- `server/lib/tailorCv.js`: AI only reorders/selects/rephrases; `buildTailoredCv` copies facts (name, contact, employers, dates, education) from the profile, keeps only skills the profile lists, and reverts any line that mentions an unlisted technical skill (recorded in `warnings`).
+- Each version stores `atsScore` (tailored) and `baseScore` (untailored profile, same job) for comparison.
+- Known limitation: the model can still slightly embellish wording (e.g. "reusable"); the guard only catches skills, so the user's review is the final check. Say this in the webinar.
+- PDF export = `window.print()` + print CSS on the single-column `CvPreview`.
+
 ## Build plan & git checkpoints
 Tag each stage so the live demo can recover with `git checkout <tag>`:
 - `v0-scaffold` — repo, Vite client, Express api, Vercel config

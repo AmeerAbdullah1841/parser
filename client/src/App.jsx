@@ -8,6 +8,8 @@ import ProfilePage from './pages/ProfilePage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import UploadPage from './pages/UploadPage.jsx';
 import AnalyzePage from './pages/AnalyzePage.jsx';
+import VersionsPage from './pages/VersionsPage.jsx';
+import VersionPage from './pages/VersionPage.jsx';
 
 export default function App() {
   return (
@@ -32,6 +34,8 @@ export default function App() {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="upload" element={<UploadPage />} />
             <Route path="analyze" element={<AnalyzePage />} />
+            <Route path="versions" element={<VersionsPage />} />
+            <Route path="versions/:id" element={<VersionPage />} />
             <Route path="account" element={<AccountPage />} />
           </Route>
 

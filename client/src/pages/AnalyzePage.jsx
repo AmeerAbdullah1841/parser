@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import ScoreCard from '../components/ScoreCard.jsx';
 import JobHighlighter from '../components/JobHighlighter.jsx';
@@ -25,6 +25,7 @@ export default function AnalyzePage() {
   const [changed, setChanged] = useState(false); // profile edited since the last analysis?
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     api('/api/profile').then((data) => setProfile(data.profile)).catch((err) => setError(err.message));
@@ -115,6 +116,13 @@ export default function AnalyzePage() {
           <ScoreCard result={result} previousScore={previousScore} />
 
           {result.summary && <p className="summary">{result.summary}</p>}
+
+          <div className="save-bar">
+            <button className="button-ghost"
+              onClick={() => navigate('/app/versions', { state: { jobDescription: result.jobDescription } })}>
+              Create a tailored CV for this job →
+            </button>
+          </div>
 
           {missing.length > 0 && (
             <section className="card">

@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { askForJSON } from './groq.js';
-import { scoreKeywords, scoreSections, computeScore, findSkills, profileToText } from './ats.js';
-import { SOFT_SKILLS } from './skills.js';
+import { scoreKeywords, scoreSections, computeScore, findSkills, findInventedSkills, profileToText } from './ats.js';
 
 const SYSTEM_PROMPT = `You are an experienced tech recruiter reviewing a candidate's CV for a specific job.
 
@@ -52,8 +51,10 @@ function rewritableLines(profile) {
 }
 
 // The CV as the AI sees it: readable text, with an id before every rewritable line.
-function profileForPrompt(profile) {
-  const out = [`Name: ${profile.name}`, `Headline: ${profile.headline}`, `Skills: ${profile.skills.join(', ')}`];
+export function profileForPrompt(profile) {
+  const out = [`Name: ${profile.name}`, `Headline: ${profile.headline}`];
+  if (profile.summary) out.push(`Summary: ${profile.summary}`);
+  out.push(`Skills: ${profile.skills.join(', ')}`);
 
   out.push('Education:');
   profile.education.forEach((e) => out.push(`- ${e.degree}, ${e.institution} (${e.startDate} - ${e.endDate}) ${e.details}`));
@@ -101,9 +102,7 @@ export function checkSuggestions(aiSuggestions, profile) {
     if (!original || s.improved.trim() === original.trim()) continue; // unknown id or no change
 
     // HALLUCINATION GUARD: block rewrites that mention skills the candidate never listed.
-    const invented = [...findSkills(s.improved)].filter(
-      (skill) => !knownSkills.has(skill) && !SOFT_SKILLS.has(skill)
-    );
+    const invented = findInventedSkills(s.improved, knownSkills);
     if (invented.length) {
       blocked.push({ target: s.target, original, improved: s.improved, inventedSkills: invented });
       continue;

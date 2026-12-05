@@ -5,7 +5,7 @@
 //   30 pts  Quality               — AI rates the writing 0–10, we multiply by 3
 //
 // "AI gives judgement, code gives consistency."
-import { SKILLS } from './skills.js';
+import { SKILLS, SOFT_SKILLS } from './skills.js';
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -35,10 +35,17 @@ export function findSkills(text) {
   return new Set(findSkillMentions(text).map((m) => m.name));
 }
 
+// HALLUCINATION GUARD helper: technical skills mentioned in `text` that the candidate never listed.
+// Soft skills are ignored: they are ordinary words too ("participant communication").
+export function findInventedSkills(text, knownSkills) {
+  return [...findSkills(text)].filter((s) => !knownSkills.has(s) && !SOFT_SKILLS.has(s));
+}
+
 // Flatten a profile into one block of text, so we can search it.
 export function profileToText(profile) {
   return [
     profile.headline,
+    profile.summary ?? '', // tailored CVs have a summary; profiles don't
     profile.skills.join(', '),
     ...profile.education.map((e) => `${e.degree} ${e.institution} ${e.details}`),
     ...profile.experience.map((e) => `${e.role} ${e.company} ${e.bullets.join(' ')}`),

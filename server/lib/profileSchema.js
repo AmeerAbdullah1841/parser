@@ -48,3 +48,6 @@ export const profileSchema = z.object({
     .max(30)
     .default([]),
 });
+
+// A tailored CV: a profile plus a short professional summary written for one job.
+export const contentSchema = profileSchema.extend({ summary: text(1000) });

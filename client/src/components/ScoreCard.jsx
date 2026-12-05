@@ -1,5 +1,5 @@
 // The big ATS score, how it changed since the last analysis, and what it's made of.
-export default function ScoreCard({ result, previousScore }) {
+export default function ScoreCard({ result, previousScore, deltaLabel = '' }) {
   const { score, breakdown } = result;
   const delta = previousScore == null ? null : score - previousScore;
   const level = score >= 75 ? 'good' : score >= 50 ? 'ok' : 'low';
@@ -13,7 +13,7 @@ export default function ScoreCard({ result, previousScore }) {
         </div>
         {delta !== null && (
           <p className={delta >= 0 ? 'success' : 'error'}>
-            {previousScore} → {score} ({delta >= 0 ? '+' : ''}{delta})
+            {previousScore} → {score} ({delta >= 0 ? '+' : ''}{delta}) {deltaLabel}
           </p>
         )}
         <p className="muted small">A heuristic to help you improve, not a hiring prediction.</p>

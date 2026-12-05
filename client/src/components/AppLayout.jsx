@@ -22,12 +22,13 @@ export default function AppLayout() {
 
   return (
     <div className="app-shell">
-      <header className="app-header">
+      <header className="app-header no-print">
         <Link to="/" className="brand">CV Parser</Link>
         <nav>
           <NavLink to="/app/profile">Profile</NavLink>
           <NavLink to="/app/upload">Upload CV</NavLink>
           <NavLink to="/app/analyze">ATS analysis</NavLink>
+          <NavLink to="/app/versions">My CVs</NavLink>
           <NavLink to="/app/account">Account</NavLink>
         </nav>
         <div className="user">
