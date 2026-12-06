@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { httpError } from './httpError.js';
 
 const COOKIE_NAME = 'token';
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -10,7 +11,7 @@ const cookieOptions = {
 };
 
 function jwtSecret() {
-  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is not set');
+  if (!process.env.JWT_SECRET) throw httpError(503, 'Login is not configured (JWT_SECRET is missing).');
   return process.env.JWT_SECRET;
 }
 
