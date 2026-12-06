@@ -11,7 +11,8 @@ export function connectDB() {
   }
 
   connection ??= mongoose
-    .connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 })
+    // dbName: Atlas connection strings often don't name a database, which would mean "test".
+    .connect(process.env.MONGODB_URI, { dbName: 'cvparser', serverSelectionTimeoutMS: 5000 })
     .catch((err) => {
       connection = null; // allow the next request to retry
       console.error('MongoDB connection failed:', err.message);
