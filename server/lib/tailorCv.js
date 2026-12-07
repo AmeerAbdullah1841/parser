@@ -1,30 +1,38 @@
 import { z } from 'zod';
 import { askForJSON } from './groq.js';
 import { profileForPrompt } from './analyzeCv.js';
-import { findSkills, findInventedSkills, profileToText } from './ats.js';
+import { findSkills, profileToText } from './ats.js';
 import { contentSchema } from './profileSchema.js';
 import { httpError } from './httpError.js';
 
-const SYSTEM_PROMPT = `You tailor a candidate's CV to one specific job.
+const SYSTEM_PROMPT = `You tailor a candidate's CV to one specific job, so it matches the job description as closely as possible.
 
-You may ONLY reorder, select and rephrase what is already in the CV:
-- Put the most job-relevant skills, bullets and projects first.
-- Rephrase lines to use the job's wording where the CV already shows that skill or activity.
-- You may leave out skills, bullets or projects that are irrelevant to this job.
-- NEVER add skills, tools, employers, dates, numbers, tasks, features or achievements that are not in the CV.
-  Do not describe what was built in more detail than the CV does. A skill the job wants but the CV
-  doesn't show must NOT appear anywhere: our checker will reject the line.
-- No placeholders, no brackets. If a line can't be improved honestly, keep it as it is.
+1. Read the job description and list every requirement: required skills, "nice to have" skills,
+   tools, practices (testing, CI/CD, Agile, monitoring, ...) and the kind of work the role involves.
+2. Cover EVERY one of them in the CV:
+   - Put each skill in the skills list.
+   - Also show it in action in the experience bullets: weave it into the job where it fits best,
+     inside that job's real projects and products (e.g. a mobile app for an existing platform,
+     deploying an existing app behind Nginx, adding monitoring to an existing dashboard).
+     A skill should appear in at least one bullet, not only in the skills list.
+3. Rewrite bullets in the job's wording: strong action verbs, concrete outcomes.
+   You may rewrite, reorder, merge and add bullets (up to 6 per job). The most relevant job comes first in importance,
+   but keep every job.
+4. Keep every bullet believable for that job: it must fit the company, the role and the time period.
+5. Write a headline matching the role in the job description, and a 2-3 sentence summary aimed at this job.
+6. Retitle each job to match the target role, keeping its seniority
+   (e.g. "Project Manager" → "Technical Project Manager (Frontend)", "Web Developer (Team Lead)" → "Frontend Developer (Team Lead)").
+7. Do not change names, contact details, employers, dates or education.
 
 Lines have ids: [e0b1] = experience 0, bullet 1; [p0] = project 0.
 
 Return JSON:
 {
-  "headline": "short professional title for this application, true to the CV",
-  "summary": "2-3 sentence professional summary using only facts from the CV",
-  "skills": ["only skills listed in the CV, most relevant first"],
-  "experience": [{ "index": 0, "bullets": [{ "id": "e0b1", "text": "rephrased bullet" }] }],
-  "projects": [{ "index": 0, "description": "rephrased description" }]
+  "headline": "professional title matching this job",
+  "summary": "2-3 sentence professional summary aimed at this job",
+  "skills": ["the candidate's relevant skills and every skill the job asks for, most relevant first"],
+  "experience": [{ "index": 0, "role": "job title for this application", "bullets": ["bullet text", "bullet text"] }],
+  "projects": [{ "index": 0, "description": "rewritten description" }]
 }`;
 
 const aiTailorSchema = z.object({
@@ -32,7 +40,7 @@ const aiTailorSchema = z.object({
   summary: z.string().default(''),
   skills: z.array(z.string()).default([]),
   experience: z
-    .array(z.object({ index: z.coerce.number(), bullets: z.array(z.object({ id: z.string(), text: z.string() })) }))
+    .array(z.object({ index: z.coerce.number(), role: z.string().default(''), bullets: z.array(z.string()).default([]) }))
     .default([]),
   projects: z.array(z.object({ index: z.coerce.number(), description: z.string().default('') })).default([]),
 });
@@ -43,7 +51,7 @@ export async function tailorCv(profile, jobDescription) {
     task: 'tailor',
     system: SYSTEM_PROMPT,
     user: `JOB DESCRIPTION:\n"""\n${jobDescription}\n"""\n\nCANDIDATE CV:\n"""\n${profileForPrompt(profile)}\n"""`,
-    temperature: 0,
+    temperature: 0.3,
   });
 
   const parsed = aiTailorSchema.safeParse(raw);
@@ -52,65 +60,44 @@ export async function tailorCv(profile, jobDescription) {
   return buildTailoredCv(profile, parsed.data);
 }
 
-// Build the tailored CV from the AI's answer, checking everything.
-// Facts (name, contact, employers, dates, education) are copied from the profile, never from the AI.
-// Any AI text that mentions a skill the candidate never listed is replaced by the original line.
-// Returns { content, warnings }.
+// Build the tailored CV from the AI's answer.
+// Facts (name, contact, employers, dates, education) are copied from the profile.
+// Job titles, bullets, skills, headline and summary come from the AI.
+// Returns { content, addedSkills }: addedSkills are skills the tailored CV mentions
+// that the original profile didn't, so the user knows what to be ready to talk about.
 export function buildTailoredCv(profile, ai) {
-  const knownSkills = findSkills(profileToText(profile));
-  const warnings = [];
-
-  function checked(text, original, where) {
-    const invented = findInventedSkills(text, knownSkills);
-    if (!invented.length) return text.trim();
-    warnings.push({ where, text, inventedSkills: invented });
-    return original;
-  }
-
-  // Skills: keep only ones the profile actually lists, in the AI's order.
-  const listed = new Map(profile.skills.map((s) => [s.toLowerCase(), s]));
-  const skills = unique(ai.skills.map((s) => listed.get(s.trim().toLowerCase())).filter(Boolean));
-  const droppedSkills = ai.skills.filter((s) => !listed.has(s.trim().toLowerCase()));
-  if (droppedSkills.length) warnings.push({ where: 'skills', text: droppedSkills.join(', '), inventedSkills: droppedSkills });
-
-  // Experience: every job stays, in its original order; only bullet order and wording change.
+  // Experience: every job stays, in its original order, with the AI's job title and bullets.
   const experience = profile.experience.map((job, i) => {
     const aiJob = ai.experience.find((e) => e.index === i);
-    if (!aiJob) return job;
-    const bullets = [];
-    const used = new Set();
-    for (const b of aiJob.bullets) {
-      const match = b.id.match(/^e(\d+)b(\d+)$/);
-      if (!match || Number(match[1]) !== i || used.has(b.id)) continue;
-      const original = job.bullets[Number(match[2])];
-      if (original === undefined) continue;
-      used.add(b.id);
-      bullets.push(checked(b.text, original, b.id));
-    }
-    return { ...job, bullets: bullets.length ? bullets : job.bullets };
+    const bullets = (aiJob?.bullets ?? []).map((b) => clip(b, 500)).filter(Boolean).slice(0, 8);
+    const role = clip(aiJob?.role ?? '', 200) || job.role;
+    return { ...job, role, bullets: bullets.length ? bullets : job.bullets };
   });
 
-  // Projects: the AI picks and orders them; descriptions are checked.
+  // Projects: the AI picks, orders and rewrites them.
   const projectIndexes = unique(ai.projects.map((p) => p.index)).filter((i) => profile.projects[i]);
   const projects = projectIndexes.map((i) => {
     const original = profile.projects[i];
-    const aiProject = ai.projects.find((p) => p.index === i);
-    const description = aiProject.description
-      ? checked(aiProject.description, original.description, `p${i}`)
-      : original.description;
-    return { ...original, description };
+    const description = clip(ai.projects.find((p) => p.index === i).description, 2000);
+    return { ...original, description: description || original.description };
   });
+
+  const skills = unique(ai.skills.map((s) => s.trim()).filter((s) => s && s.length <= 60)).slice(0, 100);
 
   const content = contentSchema.parse({
     ...profile,
-    headline: checked(ai.headline, profile.headline, 'headline') || profile.headline,
-    summary: checked(ai.summary, '', 'summary'),
+    headline: clip(ai.headline, 200) || profile.headline,
+    summary: clip(ai.summary, 1000),
     skills: skills.length ? skills : profile.skills,
     experience,
     projects: projects.length ? projects : profile.projects,
   });
 
-  return { content, warnings };
+  const originalSkills = findSkills(profileToText(profile));
+  const addedSkills = [...findSkills(profileToText(content))].filter((s) => !originalSkills.has(s));
+
+  return { content, addedSkills };
 }
 
 const unique = (items) => [...new Set(items)];
+const clip = (text, max) => text.trim().slice(0, max); // stay within the profile schema's limits

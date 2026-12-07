@@ -66,6 +66,7 @@ export const SKILLS = [
   { name: 'CI/CD', aliases: ['ci/cd', 'continuous integration'] },
   { name: 'Docker', aliases: ['docker'] },
   { name: 'Kubernetes', aliases: ['kubernetes', 'k8s'] },
+  { name: 'Nginx', aliases: ['nginx'] },
   { name: 'AWS', aliases: ['aws', 'amazon web services'] },
   { name: 'Azure', aliases: ['azure'] },
   { name: 'Google Cloud', aliases: ['google cloud', 'gcp'] },

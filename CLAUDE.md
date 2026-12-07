@@ -57,14 +57,19 @@ Teaching line: "AI gives judgement, code gives consistency."
 ## AI safety rules
 - Groq calls happen server-side only.
 - Always request JSON (`response_format: { type: "json_object" }`) and validate with zod; handle parse failures gracefully.
-- Tailoring/suggestions may ONLY rephrase or reorder existing content. Never add skills, employers, dates or achievements not in the source.
-- After tailoring, flag any skill in the output that isn't in the user's profile.
+- ATS suggestions may ONLY rephrase or reorder existing content (hallucination guard stays on there).
+- Tailored CVs are the exception (owner's decision, Dec 2026): see "Tailored CVs" below.
 - Handle Groq 429 (rate limit) with a friendly "busy, retry in a few seconds" message.
 
 ## Tailored CVs (v4)
-- `server/lib/tailorCv.js`: AI only reorders/selects/rephrases; `buildTailoredCv` copies facts (name, contact, employers, dates, education) from the profile, keeps only skills the profile lists, and reverts any line that mentions an unlisted technical skill (recorded in `warnings`).
+- Owner's decision (Dec 2026): tailoring matches the job description as closely as possible. The AI covers
+  every required and nice-to-have skill, both in the skills list and woven into experience bullets
+  (rewritten or new, up to 8 per job), even if the original CV didn't show it. No hallucination guard here.
+- The AI also retitles each job to match the target role (keeping seniority).
+- `server/lib/tailorCv.js`: `buildTailoredCv` still copies facts (name, contact, employers, dates,
+  education) from the profile, and returns `addedSkills` (skills in the tailored CV that the profile didn't show).
+  The version page lists them under "Added for this job" so the user can review them before applying.
 - Each version stores `atsScore` (tailored) and `baseScore` (untailored profile, same job) for comparison.
-- Known limitation: the model can still slightly embellish wording (e.g. "reusable"); the guard only catches skills, so the user's review is the final check. Say this in the webinar.
 - PDF export = `window.print()` + print CSS on the single-column `CvPreview`.
 
 ## Build plan & git checkpoints

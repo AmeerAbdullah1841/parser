@@ -137,8 +137,8 @@ test('tailored CVs: create, preview, print, edit and delete', async ({ page }) =
   const paper = page.locator('.cv-paper');
   await expect(paper).toContainText('Ayesha Khan');
   await expect(paper).toContainText('Aspiring Frontend Developer');
-  await expect(paper).not.toContainText('Figma'); // invented skill dropped by the guard
-  await expect(page.locator('.guard')).toContainText('Figma');
+  await expect(paper).toContainText('Figma'); // a skill from the job, woven into the CV
+  await expect(page.locator('.guard')).toContainText('Figma'); // and listed as added
 
   // Print view (Download PDF) shows only the CV.
   await page.emulateMedia({ media: 'print' });

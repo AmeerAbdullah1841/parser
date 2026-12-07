@@ -52,7 +52,7 @@ router.post('/', async (req, res) => {
     throw httpError(400, 'Add some experience or projects to your profile first.');
   }
 
-  const { content, warnings } = await tailorCv(profile, input.jobDescription);
+  const { content, addedSkills } = await tailorCv(profile, input.jobDescription);
 
   // Score the tailored CV and the original profile against the same job, at the same time.
   const [tailored, base] = await Promise.all([
@@ -64,7 +64,7 @@ router.post('/', async (req, res) => {
     ...input,
     userId: req.userId,
     content,
-    warnings,
+    addedSkills,
     atsScore: tailored.score,
     baseScore: base.score,
     analysis: storedAnalysis(tailored),

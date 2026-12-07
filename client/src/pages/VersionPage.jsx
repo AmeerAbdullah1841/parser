@@ -73,15 +73,15 @@ export default function VersionPage() {
         <ScoreCard result={version.analysis} previousScore={version.baseScore} deltaLabel="vs. your untailored profile" />
       </div>
 
-      {version.warnings.length > 0 && (
+      {version.addedSkills?.length > 0 && (
         <section className="card guard no-print">
-          <h2>🛡 Hallucination guard</h2>
+          <h2>Added for this job</h2>
           <p className="muted small">
-            The AI tried to add skills you haven't listed, so we kept your original wording instead.
-            Only add a skill to your profile if you really have it.
+            To match the job description, this CV mentions skills your original CV didn't show.
+            Check the wording and be ready to talk about each one in an interview.
           </p>
           <div className="chips">
-            {[...new Set(version.warnings.flatMap((w) => w.inventedSkills))].map((skill) => (
+            {version.addedSkills.map((skill) => (
               <span key={skill} className="chip">{skill}</span>
             ))}
           </div>

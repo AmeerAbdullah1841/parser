@@ -14,7 +14,7 @@ const cvVersionSchema = new Schema(
     atsScore: Number, // score of this tailored CV
     baseScore: Number, // score of the untailored profile for the same job, for comparison
     analysis: Schema.Types.Mixed, // breakdown, summary and tips from the last scoring
-    warnings: { type: [Schema.Types.Mixed], default: [] }, // lines the hallucination guard reverted
+    addedSkills: { type: [String], default: [] }, // skills the AI added that the original profile didn't show
   },
   { timestamps: true }
 );

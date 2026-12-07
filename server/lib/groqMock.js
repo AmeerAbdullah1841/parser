@@ -28,13 +28,13 @@ const answers = {
   tailor: () => ({
     headline: 'Aspiring Frontend Developer',
     summary: 'Computer Science student who built a society website with HTML, CSS and JavaScript.',
-    skills: ['JavaScript', 'HTML', 'CSS', 'Figma'], // Figma is invented: must be dropped
+    skills: ['JavaScript', 'HTML', 'CSS', 'Figma'], // Figma comes from the job: shown as an added skill
     experience: [
       {
         index: 0,
         bullets: [
-          { id: 'e0b1', text: 'Built the society website with HTML, CSS and JavaScript' },
-          { id: 'e0b0', text: 'Helped run society events' },
+          'Built the society website with HTML, CSS and JavaScript from Figma designs',
+          'Helped run society events',
         ],
       },
     ],
